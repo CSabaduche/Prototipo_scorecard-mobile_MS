@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mystery Shopper Viajero · Scorecard</title>
+<style>
+  :root{
+    --coral:#E63E11; --coral-l:#FCEAE3; --coral-ll:#FEF5F2;
+    --navy:#0B1F3A; --navy-m:#1A2D4D; --teal:#3A8580; --teal-l:#DDF0EE;
+    --cream:#FFF4ED; --border:#E8E4DD; --text:#23262B; --mute:#6B7280; --red:#C42619;
+    --amber:#B45309; --green:#1C7A4F;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; background:#EDEAE4; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; color:var(--text);}
+  .app{max-width:440px; margin:0 auto; background:#fff; min-height:100vh; box-shadow:0 0 40px rgba(0,0,0,.08); position:relative; padding-bottom:96px;}
+
+  /* HEADER */
+  header{background:var(--navy); color:#fff; padding:18px 20px 16px; position:relative; overflow:hidden;}
+  header::before{content:""; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--coral);}
+  .eyebrow{font-size:10px; letter-spacing:2.5px; font-weight:700; color:var(--coral); text-transform:uppercase;}
+  header h1{margin:4px 0 2px; font-size:21px; font-weight:800; letter-spacing:-.3px;}
+  header .sub{font-size:12.5px; color:#B9C2D0;}
+  .badge{display:inline-block; margin-top:9px; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#fff; background:rgba(230,62,17,.22); border:1px solid var(--coral); padding:3px 8px; border-radius:20px;}
+
+  /* SCORE STICKY */
+  .scorebar{position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--border); padding:11px 18px; display:flex; align-items:center; gap:14px;}
+  .ring{width:50px; height:50px; border-radius:50%; flex:none; display:grid; place-items:center; background:conic-gradient(var(--coral) 0deg, var(--border) 0deg); transition:background .4s;}
+  .ring-inner{width:40px; height:40px; border-radius:50%; background:#fff; display:grid; place-items:center; line-height:1;}
+  .ring-inner b{font-size:16px; color:var(--navy);}
+  .ring-inner span{font-size:8px; color:var(--mute);}
+  .scoremeta{flex:1;}
+  .scoremeta .big{font-size:13px; font-weight:700; color:var(--navy);}
+  .scoremeta .sm{font-size:11px; color:var(--mute); margin-top:1px;}
+  .prog{height:5px; background:var(--border); border-radius:4px; margin-top:6px; overflow:hidden;}
+  .prog i{display:block; height:100%; width:0; background:var(--teal); transition:width .3s;}
+
+  /* META FORM */
+  .meta{padding:16px 18px 4px; background:var(--cream); border-bottom:1px solid var(--border);}
+  .meta .row{display:flex; gap:10px; margin-bottom:11px;}
+  .field{flex:1; display:flex; flex-direction:column;}
+  .field label{font-size:10.5px; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:.4px; margin-bottom:4px;}
+  .field input, .field select{font-size:13px; padding:8px 9px; border:1px solid var(--border); border-radius:8px; background:#fff; font-family:inherit; color:var(--text); width:100%;}
+  .field input:focus, .field select:focus{outline:none; border-color:var(--coral);}
+  .nights-warn{font-size:11px; color:var(--red); font-weight:600; margin:-4px 0 11px; display:none;}
+  .nights-ok{font-size:11px; color:var(--green); font-weight:600; margin:-4px 0 11px; display:none;}
+
+  /* INCOGNITO BANNER */
+  .incog{margin:12px 18px 0; background:var(--coral-ll); border-left:4px solid var(--coral); border-radius:0 8px 8px 0; padding:10px 12px; font-size:11.5px; color:var(--navy); line-height:1.45;}
+  .incog b{color:var(--coral);}
+
+  /* SECTIONS */
+  .sections{padding:8px 0 0;}
+  .sec{border-bottom:1px solid var(--border); padding:16px 18px 6px;}
+  .sec.digital{background:var(--coral-ll);}
+  .sec-head{display:flex; align-items:flex-start; gap:10px; margin-bottom:11px;}
+  .sec-num{flex:none; width:26px; height:26px; border-radius:7px; background:var(--navy); color:#fff; font-size:12px; font-weight:800; display:grid; place-items:center;}
+  .sec.digital .sec-num{background:var(--coral);}
+  .sec-titles{flex:1;}
+  .sec-titles h3{margin:0; font-size:14.5px; font-weight:800; color:var(--navy); letter-spacing:-.2px;}
+  .sec-titles .tag{font-size:9.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--coral);}
+  .sec-titles .owner{font-size:11px; color:var(--mute);}
+  .secscore{font-size:11px; font-weight:700; color:var(--mute); flex:none; padding-top:3px;}
+
+  /* STAR RATING */
+  .stars{display:flex; gap:6px; margin:2px 0 12px;}
+  .star{font-size:27px; line-height:1; cursor:pointer; color:var(--border); transition:transform .1s, color .15s; user-select:none;}
+  .star.on{color:#F5A623;}
+  .star:active{transform:scale(1.2);}
+
+  /* CHECK CHIPS */
+  .checks{margin-bottom:11px;}
+  .check{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px dashed var(--border);}
+  .check span{font-size:12.5px; color:var(--text);}
+  .chips{display:flex; gap:5px; flex:none;}
+  .chip{font-size:10px; font-weight:700; padding:4px 8px; border-radius:14px; border:1px solid var(--border); background:#fff; color:var(--mute); cursor:pointer; transition:all .12s;}
+  .chip.ok.on{background:var(--green); border-color:var(--green); color:#fff;}
+  .chip.mid.on{background:var(--amber); border-color:var(--amber); color:#fff;}
+  .chip.no.on{background:var(--red); border-color:var(--red); color:#fff;}
+
+  /* PHOTO + COMMENT */
+  .photo{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--navy); background:#fff; border:1.5px dashed var(--coral); border-radius:9px; padding:9px 11px; cursor:pointer; margin-bottom:9px; font-weight:600;}
+  .photo .ico{font-size:15px;}
+  .photo.added{border-style:solid; border-color:var(--teal); color:var(--teal); background:var(--teal-l);}
+  .photo .req{margin-left:auto; font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--coral);}
+  .photo.added .req{color:var(--teal);}
+  textarea{width:100%; font-family:inherit; font-size:12.5px; padding:9px; border:1px solid var(--border); border-radius:8px; resize:vertical; min-height:42px; color:var(--text); margin-bottom:4px;}
+  textarea:focus{outline:none; border-color:var(--coral);}
+
+  /* SUBMIT */
+  .submitbar{position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:440px; background:#fff; border-top:1px solid var(--border); padding:12px 18px; z-index:30;}
+  .btn{width:100%; background:var(--coral); color:#fff; border:none; border-radius:10px; padding:14px; font-size:14.5px; font-weight:800; letter-spacing:.3px; cursor:pointer; transition:background .15s;}
+  .btn:active{background:#c4330d;}
+
+  /* RESULT MODAL */
+  .overlay{position:fixed; inset:0; background:rgba(8,15,30,.55); z-index:50; display:none; align-items:flex-end; justify-content:center;}
+  .overlay.show{display:flex;}
+  .sheet{background:#fff; width:100%; max-width:440px; border-radius:18px 18px 0 0; max-height:88vh; overflow-y:auto; animation:up .3s ease;}
+  @keyframes up{from{transform:translateY(40px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+  .sheet-head{padding:20px 20px 14px; text-align:center; border-bottom:1px solid var(--border);}
+  .verdict-ring{width:96px; height:96px; border-radius:50%; margin:4px auto 10px; display:grid; place-items:center; background:conic-gradient(var(--coral) 0deg,var(--border) 0deg);}
+  .verdict-ring .vi{width:78px; height:78px; border-radius:50%; background:#fff; display:grid; place-items:center; line-height:1;}
+  .verdict-ring .vi b{font-size:28px; color:var(--navy);}
+  .verdict-ring .vi span{font-size:9px; color:var(--mute);}
+  .vband{display:inline-block; font-size:12px; font-weight:800; letter-spacing:.5px; text-transform:uppercase; padding:5px 14px; border-radius:20px; color:#fff;}
+  .sheet h2{font-size:17px; margin:8px 0 2px; color:var(--navy);}
+  .sheet .ploc{font-size:12px; color:var(--mute);}
+  .breakdown{padding:14px 20px 6px;}
+  .breakdown h4{font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--navy); margin:0 0 8px;}
+  .bd-row{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px dashed var(--border);}
+  .bd-name{flex:1; font-size:12.5px; font-weight:600;}
+  .bd-bar{width:78px; height:7px; border-radius:5px; background:var(--border); overflow:hidden; flex:none;}
+  .bd-bar i{display:block; height:100%;}
+  .bd-val{font-size:12px; font-weight:800; width:30px; text-align:right; flex:none;}
+  .focus{margin:12px 20px; background:var(--coral-ll); border-left:4px solid var(--red); border-radius:0 9px 9px 0; padding:12px 13px;}
+  .focus h4{margin:0 0 5px; font-size:11px; letter-spacing:.8px; text-transform:uppercase; color:var(--red);}
+  .focus p{margin:0; font-size:12.5px; color:var(--navy); line-height:1.5;}
+  .focus b{color:var(--red);}
+  .note{margin:0 20px 16px; font-size:11px; color:var(--mute); line-height:1.5; text-align:center;}
+  .closebtn{margin:0 20px 22px; width:calc(100% - 40px); background:var(--navy); color:#fff; border:none; border-radius:10px; padding:12px; font-size:13px; font-weight:700; cursor:pointer;}
+  .footer-id{text-align:center; font-size:10px; color:var(--mute); padding:10px 0 4px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="eyebrow">Viajero Hostels · Brand Performance Support</div>
+    <h1>Mystery Shopper · Scorecard</h1>
+    <div class="sub">Evaluación incógnita de la experiencia completa</div>
+    <div class="badge">Prototipo · piso 3 noches</div>
+  </header>
+
+  <div class="scorebar">
+    <div class="ring" id="ring"><div class="ring-inner"><b id="ringVal">—</b><span>/5.0</span></div></div>
+    <div class="scoremeta">
+      <div class="big" id="scoreLabel">Sin evaluar aún</div>
+      <div class="sm" id="scoreSub">Califica cada momento del recorrido</div>
+      <div class="prog"><i id="prog"></i></div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <div class="row">
+      <div class="field">
+        <label>Propiedad</label>
+        <select id="prop">
+          <option value="">Seleccionar…</option>
+          <optgroup label="Foco piloto (rojo Q1)">
+            <option>Cartagena Centro</option>
+            <option>San José (CR)</option>
+            <option>Santa Marta</option>
+            <option>Arequipa</option>
+            <option>Paracas</option>
+          </optgroup>
+          <optgroup label="Otras">
+            <option>Lima Barranco</option>
+            <option>Cusco</option>
+            <option>Medellín</option>
+            <option>Otra…</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field">
+        <label>Código eval.</label>
+        <input id="code" placeholder="MS-001" value="MS-001">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Check-in</label>
+        <input type="date" id="ci">
+      </div>
+      <div class="field">
+        <label>Check-out</label>
+        <input type="date" id="co">
+      </div>
+      <div class="field" style="max-width:74px;">
+        <label>Noches</label>
+        <input id="nights" type="number" readonly value="0" style="text-align:center; background:var(--cream);">
+      </div>
+    </div>
+    <div class="nights-warn" id="nWarn">⚠ Mínimo 3 noches para una evaluación válida.</div>
+    <div class="nights-ok" id="nOk">✓ Cumple el piso de 3 noches.</div>
+  </div>
+
+  <div class="incog">
+    <b>Regla del incógnito.</b> La propiedad NO debe saber que es evaluada. Reserva por canal normal, sin flag VIP. El incógnito es el activo — si se filtra, la evaluación vale cero.
+  </div>
+
+  <div class="sections" id="sections"></div>
+
+  <div class="footer-id">Mystery Shopper Viajero · Prototipo no lanzado · 2026</div>
+</div>
+
+<div class="submitbar">
+  <button class="btn" onclick="submitForm()">Generar diagnóstico de la estadía</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="verdict-ring" id="vRing"><div class="vi"><b id="vVal">0.0</b><span>/5.0</span></div></div>
+      <div class="vband" id="vBand">—</div>
+      <h2 id="vTitle">Diagnóstico de la estadía</h2>
+      <div class="ploc" id="vLoc"></div>
+    </div>
+    <div class="breakdown">
+      <h4>Desglose por momento</h4>
+      <div id="bdList"></div>
+    </div>
+    <div class="focus" id="focusBox">
+      <h4>Foco de atención</h4>
+      <p id="focusTxt"></p>
+    </div>
+    <p class="note">En la versión real, las fotos y comentarios de cada momento se adjuntan al reporte y los hallazgos graves se enrutan al formulario de incidentes → Servicio al Cliente.</p>
+    <button class="closebtn" onclick="closeSheet()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+const SECTIONS = [
+  { id:'dig', n:1, digital:true, title:'Pre-estadía digital', tag:'Bloque digital', owner:'Mercadeo Digital',
+    checks:['Reserva fácil y clara','Web / OTA sin fricción','Fotos = realidad','Respuesta chatbot/email'] },
+  { id:'cin', n:2, title:'Check-in', owner:'Operación',
+    checks:['Tiempo de espera razonable','Trato cálido','Información clara'] },
+  { id:'room', n:3, title:'Habitación y limpieza', owner:'Operación · días 1–3',
+    checks:['Impecable el día 1','Se mantiene el día 3','Mantenimiento OK','Amenities completos'] },
+  { id:'fb', n:4, title:'A&B / desayuno', owner:'A&B',
+    checks:['Calidad de la comida','Variedad','Consistente entre turnos'] },
+  { id:'com', n:5, title:'Áreas comunes', owner:'Operación',
+    checks:['Limpieza','Ambiente','Seguridad'] },
+  { id:'srv', n:6, title:'Servicio', owner:'Operación / TH',
+    checks:['Actitud del equipo','Capacidad de resolución','Conocimiento'] },
+  { id:'out', n:7, title:'Checkout', owner:'Operación',
+    checks:['Rápido','Cobros exactos','Buena despedida'] },
+];
+
+const state = {};
+SECTIONS.forEach(s => state[s.id] = { score:0, checks:{}, photo:false, comment:'' });
+
+const elSec = document.getElementById('sections');
+SECTIONS.forEach(s => {
+  const div = document.createElement('div');
+  div.className = 'sec' + (s.digital ? ' digital' : '');
+  div.innerHTML = `
+    <div class="sec-head">
+      <div class="sec-num">${s.n}</div>
+      <div class="sec-titles">
+        ${s.tag ? `<div class="tag">${s.tag}</div>` : ''}
+        <h3>${s.title}</h3>
+        <div class="owner">${s.owner}</div>
+      </div>
+      <div class="secscore" id="ss-${s.id}">— /5</div>
+    </div>
+    <div class="stars" id="st-${s.id}"></div>
+    <div class="checks" id="ck-${s.id}"></div>
+    <div class="photo" id="ph-${s.id}" onclick="togglePhoto('${s.id}')">
+      <span class="ico">📷</span><span>Adjuntar evidencia fotográfica</span><span class="req">Requerida</span>
+    </div>
+    <textarea id="tx-${s.id}" placeholder="Comentario / hallazgo de este momento…" oninput="state['${s.id}'].comment=this.value"></textarea>
+  `;
+  elSec.appendChild(div);
+
+  const stWrap = div.querySelector('#st-'+s.id);
+  for (let i=1;i<=5;i++){
+    const st = document.createElement('span');
+    st.className='star'; st.textContent='★';
+    st.onclick = () => setScore(s.id, i);
+    stWrap.appendChild(st);
+  }
+  const ckWrap = div.querySelector('#ck-'+s.id);
+  s.checks.forEach((c,idx) => {
+    const r = document.createElement('div');
+    r.className='check';
+    r.innerHTML = `<span>${c}</span><div class="chips">
+      <button class="chip ok" onclick="setChip('${s.id}',${idx},'ok',this)">✓</button>
+      <button class="chip mid" onclick="setChip('${s.id}',${idx},'mid',this)">~</button>
+      <button class="chip no" onclick="setChip('${s.id}',${idx},'no',this)">✗</button></div>`;
+    ckWrap.appendChild(r);
+  });
+});
+
+function setScore(id, val){
+  state[id].score = val;
+  const stars = document.querySelectorAll('#st-'+id+' .star');
+  stars.forEach((s,i) => s.classList.toggle('on', i<val));
+  document.getElementById('ss-'+id).textContent = val+' /5';
+  document.getElementById('ss-'+id).style.color = val>=4?'var(--green)':val>=3?'var(--amber)':'var(--red)';
+  updateSummary();
+}
+function setChip(id, idx, type, btn){
+  state[id].checks[idx] = type;
+  btn.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+}
+function togglePhoto(id){
+  state[id].photo = !state[id].photo;
+  const p = document.getElementById('ph-'+id);
+  p.classList.toggle('added', state[id].photo);
+  p.querySelector('span:nth-child(2)').textContent = state[id].photo ? 'Evidencia adjuntada (demo)' : 'Adjuntar evidencia fotográfica';
+  p.querySelector('.req').textContent = state[id].photo ? 'Lista' : 'Requerida';
+}
+
+function rated(){ return SECTIONS.filter(s=>state[s.id].score>0); }
+function avg(){ const r=rated(); return r.length? r.reduce((a,s)=>a+state[s.id].score,0)/r.length : 0; }
+
+function colorFor(v){ return v>=4?'#1C7A4F':v>=3?'#B45309':'#C42619'; }
+
+function updateSummary(){
+  const r = rated(); const a = avg();
+  const ring = document.getElementById('ring');
+  const deg = (a/5)*360;
+  ring.style.background = `conic-gradient(${colorFor(a)} ${deg}deg, var(--border) ${deg}deg)`;
+  document.getElementById('ringVal').textContent = a? a.toFixed(1) : '—';
+  document.getElementById('prog').style.width = (r.length/SECTIONS.length*100)+'%';
+  if(r.length){
+    document.getElementById('scoreLabel').textContent = a.toFixed(1)+' / 5.0 promedio';
+    document.getElementById('scoreSub').textContent = r.length+' de '+SECTIONS.length+' momentos evaluados';
+  } else {
+    document.getElementById('scoreLabel').textContent = 'Sin evaluar aún';
+    document.getElementById('scoreSub').textContent = 'Califica cada momento del recorrido';
+  }
+}
+
+// nights calc
+function calcNights(){
+  const ci=document.getElementById('ci').value, co=document.getElementById('co').value;
+  if(ci&&co){
+    const d=Math.round((new Date(co)-new Date(ci))/86400000);
+    document.getElementById('nights').value = d>0?d:0;
+    document.getElementById('nWarn').style.display = (d>0&&d<3)?'block':'none';
+    document.getElementById('nOk').style.display = (d>=3)?'block':'none';
+  }
+}
+document.getElementById('ci').addEventListener('change', calcNights);
+document.getElementById('co').addEventListener('change', calcNights);
+
+function submitForm(){
+  const r = rated();
+  if(!r.length){ alert('Califica al menos un momento del recorrido para generar el diagnóstico.'); return; }
+  const a = avg();
+  // verdict ring
+  const vr = document.getElementById('vRing');
+  vr.style.background = `conic-gradient(${colorFor(a)} ${(a/5)*360}deg, var(--border) ${(a/5)*360}deg)`;
+  document.getElementById('vVal').textContent = a.toFixed(1);
+  const band = document.getElementById('vBand');
+  let bt, bc;
+  if(a>=4){ bt='Experiencia sólida'; bc='#1C7A4F'; }
+  else if(a>=3){ bt='Con observaciones'; bc='#B45309'; }
+  else { bt='Requiere acción'; bc='#C42619'; }
+  band.textContent=bt; band.style.background=bc;
+  const prop = document.getElementById('prop').value || 'Propiedad sin especificar';
+  const nights = document.getElementById('nights').value;
+  document.getElementById('vLoc').textContent = prop + ' · ' + (nights>0?nights+' noches':'noches s/d') + ' · ' + (document.getElementById('code').value||'MS-');
+
+  // breakdown sorted ascending (weakest first)
+  const sorted = [...r].sort((x,y)=>state[x.id].score-state[y.id].score);
+  const bd = document.getElementById('bdList'); bd.innerHTML='';
+  sorted.forEach(s=>{
+    const v=state[s.id].score;
+    const row=document.createElement('div'); row.className='bd-row';
+    row.innerHTML=`<div class="bd-name">${s.title}</div>
+      <div class="bd-bar"><i style="width:${v/5*100}%; background:${colorFor(v)}"></i></div>
+      <div class="bd-val" style="color:${colorFor(v)}">${v}.0</div>`;
+    bd.appendChild(row);
+  });
+
+  // focus = lowest scoring moment(s)
+  const minScore = state[sorted[0].id].score;
+  const weak = sorted.filter(s=>state[s.id].score===minScore);
+  const fb = document.getElementById('focusBox'); const ft=document.getElementById('focusTxt');
+  if(minScore>=4){
+    fb.style.borderColor='#1C7A4F';
+    fb.querySelector('h4').textContent='Sin focos críticos';
+    fb.querySelector('h4').style.color='#1C7A4F';
+    ft.innerHTML='Todos los momentos califican alto. Esta propiedad opera como modelo de referencia — documentar buenas prácticas para replicar.';
+  } else {
+    fb.style.borderColor='#C42619';
+    fb.querySelector('h4').textContent='Foco de atención';
+    fb.querySelector('h4').style.color='#C42619';
+    const names = weak.map(s=>'<b>'+s.title+'</b>').join(' y ');
+    ft.innerHTML = 'El punto más débil de la estadía: '+names+' ('+minScore+'.0/5). Aquí está la causa raíz que el tablero no muestra — priorizar acción correctiva y cruzar con la señal de Q1 de esta propiedad.';
+  }
+  document.getElementById('overlay').classList.add('show');
+}
+function closeSheet(){ document.getElementById('overlay').classList.remove('show'); }
+document.getElementById('overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeSheet(); });
+
+updateSummary();
+</script>
+</body>
+</html>
